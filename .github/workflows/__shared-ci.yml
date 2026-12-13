@@ -40,7 +40,7 @@ jobs:
     name: Go Continuous Integration
     needs: lint
     # TODO: Replace this candidate pin with a released SHA after https://github.com/hoverkraft-tech/ci-github-go/pull/13
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/continuous-integration.yml@9968f40606caff42d54df871ffe01dec80409107 # PR #13 (unreleased)
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/continuous-integration.yml@d903e206b4022b31fa7f7ceceff72b66bd7c669c # PR #13 (unreleased)
     permissions:
       contents: read
       id-token: write
