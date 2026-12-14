@@ -36,9 +36,13 @@ Go CI still uses the project toolchain.
 ## Continuous integration
 
 Pull requests, merge queues and main-branch pushes run the shared language checks
-and repository linter. A weekly run detects newly disclosed dependency vulnerabilities.
-Shared CI reports consolidate native reports after the producer jobs finish; producer
-failures continue to block validation. The semantic PR workflow and repository linter
+and repository linter. The weekly release workflow runs these checks even when
+there is nothing to publish, so newly disclosed vulnerabilities are still detected.
+The shared linter scans Go and GitHub Actions with CodeQL. Go CI runs tests on
+Go 1.26 and 1.27, with lint, audit, build and coverage on 1.27. Add checks in
+[`__checks.yml`](../../.github/workflows/__checks.yml). The shared workflow publishes
+one report, including both test runs, even on failure. The separate `CI complete`
+job requires the checks and the report to succeed. The semantic PR workflow and repository linter
 share [.commitlintrc.json](../../.commitlintrc.json).
 
 External actions and reusable workflows use reviewed release SHAs with matching
@@ -58,8 +62,8 @@ Review the lockfile and run `make ci` when updating dependencies or features.
 
 ## Release archives
 
-Go tests run on the supported CI matrix. The shared Go CI workflow's packaging
-stage uses the project GoReleaser configuration to package Linux and macOS
+Once the checks pass, the shared Go packaging action uses the project
+GoReleaser configuration to package Linux and macOS
 amd64/arm64 and Windows amd64 archives with CGO disabled and records checksums.
 The shared `prepare-package-release.yml` plans a `v`-prefixed tag and handles
 no-change runs, already-published releases and manual tag recovery. Runs with
