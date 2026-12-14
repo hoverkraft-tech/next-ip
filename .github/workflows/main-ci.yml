@@ -3,8 +3,6 @@ name: Main - Continuous Integration
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "25 8 * * 1"
   push:
     branches: [main]
 
@@ -23,9 +21,9 @@ jobs:
       contents: read
       id-token: write
       actions: read
-      issues: write
       packages: read
       pull-requests: write
       security-events: write
       statuses: write
+      code-quality: write
 # jscpd:ignore-end

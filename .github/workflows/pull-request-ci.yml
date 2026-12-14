@@ -18,8 +18,8 @@ jobs:
       contents: read
       id-token: write
       actions: read
-      issues: write
       packages: read
       pull-requests: write
       security-events: write
       statuses: write
+      code-quality: write

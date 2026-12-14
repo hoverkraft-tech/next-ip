@@ -10,51 +10,41 @@ on:
     outputs:
       artifact-id:
         description: Validated release archives and checksums
-        value: ${{ jobs.test.outputs.package-artifact-id }}
+        value: ${{ jobs.checks.outputs.artifact-id }}
 
 permissions: {}
 
 jobs:
-  lint:
-    name: Repository quality
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@af0bdd6313bd49aaf4a8a7f0de005fb0db856b03 # 4.3.3
+  checks:
+    uses: $/.github/workflows/__checks.yml
     permissions:
       actions: read
       contents: read
-      issues: write
       packages: read
-      pull-requests: write
       security-events: write
       statuses: write
     with:
-      comment: false
-      lint-all: true
-      # GO_MODULES runs the full linter recursively; standalone-file mode cannot span packages.
-      linter-env: |
-        VALIDATE_GO=false
-        GOTOOLCHAIN=local
-        IGNORE_GITIGNORED_FILES=true
-        LOG_LEVEL=INFO
-
-  test:
-    name: Go Continuous Integration
-    needs: lint
-    # TODO: Replace this candidate pin with a released SHA after https://github.com/hoverkraft-tech/ci-github-go/pull/13
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/continuous-integration.yml@d903e206b4022b31fa7f7ceceff72b66bd7c669c # PR #13 (unreleased)
-    permissions:
-      contents: read
-      id-token: write
-    with:
-      go-versions: '["1.26", "1.27"]'
-      package: |
-        {"tag":${{ toJSON(inputs.release-tag) }}}
+      release-tag: ${{ inputs.release-tag }}
 
   reports:
-    if: ${{ !cancelled() }}
-    needs: [lint, test]
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@af0bdd6313bd49aaf4a8a7f0de005fb0db856b03 # 4.3.3
+    if: always()
+    needs: checks
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
     permissions:
+      actions: read
       contents: read
       pull-requests: write
+      code-quality: write
+      id-token: write
+      security-events: write
+    with:
+      job-results: ${{ needs.checks.outputs.job-results || toJSON(needs) }}
+
+  complete:
+    name: CI complete
+    if: always()
+    needs: [checks, reports]
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+    permissions: {}
     with:
       job-results: ${{ toJSON(needs) }}
