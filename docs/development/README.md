@@ -8,7 +8,9 @@ The committed feature lockfile makes the feature resolution reproducible.
 Runtime and tool versions live in [devcontainer.json](../../.devcontainer/devcontainer.json).
 
 For a host setup, install Docker and the same language tools, then run `make setup`.
-Use the supported Go toolchain and golangci-lint declared in the devcontainer. `go.mod` declares the minimum language version.
+Use the Go toolchain from [go.mod](../../go.mod) and the devcontainer's golangci-lint version.
+The `go` directive sets the minimum version. The `toolchain` directive selects
+the compiler for CI and packaging. Keep the devcontainer and Docker builder aligned with it.
 
 ## Commands
 
@@ -28,20 +30,18 @@ workflows, action pinning policy, configuration,
 Markdown, spelling, shell scripts, Dockerfiles and infrastructure security.
 Language lint runs through the project-owned tools in `make lint-code` and the shared
 language CI, so dependency resolution and tool configuration stay consistent.
-Super-Linter checks Go recursively through `GO_MODULES`; its standalone-file mode
-cannot combine files from multiple packages and is disabled. `GOTOOLCHAIN=local`
-keeps its bundled compiler compatible with its golangci-lint binary. The dedicated
-Go CI still uses the project toolchain.
+The shared Super-Linter image detects the root `go.mod` and checks all packages
+together with `GO_MODULES`. Local and hosted linting use the same defaults.
 
 ## Continuous integration
 
 Pull requests, merge queues and main-branch pushes run the shared language checks
 and repository linter. The weekly release workflow runs these checks even when
 there is nothing to publish, so newly disclosed vulnerabilities are still detected.
-The shared linter scans Go and GitHub Actions with CodeQL. Go CI runs tests on
-Go 1.26 and 1.27, with lint, audit, build and coverage on 1.27. Add checks in
+The shared linter scans Go and GitHub Actions with CodeQL. Go CI runs lint,
+tests, coverage, audit and build once with the release toolchain. Add checks in
 [`__checks.yml`](../../.github/workflows/__checks.yml). The shared workflow publishes
-one report, including both test runs, even on failure. The separate `CI complete`
+one report even on failure. The separate `CI complete`
 job requires the checks and the report to succeed. The semantic PR workflow and repository linter
 share [.commitlintrc.json](../../.commitlintrc.json).
 
