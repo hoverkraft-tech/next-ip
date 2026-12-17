@@ -20,8 +20,8 @@ concurrency:
 
 jobs:
   prepare:
-    # TODO: Replace this candidate pin with a released SHA after https://github.com/hoverkraft-tech/ci-github-go/pull/13
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/prepare-package-release.yml@d903e206b4022b31fa7f7ceceff72b66bd7c669c # PR #13 (unreleased)
+    # TODO: Replace this candidate pin with a released SHA after https://github.com/hoverkraft-tech/ci-github-go/pull/14
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/prepare-package-release.yml@e1f981463178ed10f4b52165ca498482d6b4838d # PR #14 (unreleased)
     permissions:
       contents: read
       pull-requests: read
@@ -51,8 +51,8 @@ jobs:
   release:
     needs: [prepare, validate]
     if: needs.prepare.outputs.status == 'ready'
-    # TODO: Replace this candidate pin with a released SHA after https://github.com/hoverkraft-tech/ci-github-go/pull/13
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/release.yml@d903e206b4022b31fa7f7ceceff72b66bd7c669c # PR #13 (unreleased)
+    # TODO: Replace this candidate pin with a released SHA after https://github.com/hoverkraft-tech/ci-github-go/pull/14
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/release.yml@e1f981463178ed10f4b52165ca498482d6b4838d # PR #14 (unreleased)
     permissions:
       actions: read
       contents: write

@@ -62,13 +62,14 @@ Review the lockfile and run `make ci` when updating dependencies or features.
 
 ## Release archives
 
-Once the checks pass, the shared Go packaging action uses the project
-GoReleaser configuration to package Linux and macOS
-amd64/arm64 and Windows amd64 archives with CGO disabled and records checksums.
+Go CI builds snapshot archives after its checks pass. The project
+GoReleaser configuration targets Linux and macOS
+amd64/arm64 and Windows amd64 with CGO disabled. It also records checksums.
 The shared `prepare-package-release.yml` plans a `v`-prefixed tag and handles
 no-change runs, already-published releases and manual tag recovery. Runs with
-status `ready` validate and package the tag, then
-publish those retained archives through the shared Go `release.yml` workflow.
+status `ready` pass the planned tag to Go CI for packaging. The shared Go
+`release.yml` workflow publishes those archives only after all checks, including
+repository lint and reporting, pass.
 Publication verifies the artifact belongs to the same run, commit and planned tag,
 then attaches it without rebuilding. `CHANGELOG_SUMMARY` contains the optional
 complete summary configuration; no provider-specific key is assembled in this repository.
