@@ -27,15 +27,14 @@ jobs:
       packages: read
       security-events: write
       statuses: write
-    with:
-      codeql-languages: '["actions", "go"]'
 
   go:
     name: Check and package Go
     # TODO: Replace this candidate pin with a released SHA after https://github.com/hoverkraft-tech/ci-github-go/pull/14
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/continuous-integration.yml@e1f981463178ed10f4b52165ca498482d6b4838d # PR #14 (unreleased)
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/continuous-integration.yml@b9692397140a554ba049fd33ea435ffb24fb2c58 # PR #14 (unreleased)
     permissions:
       actions: read
       contents: read
+      security-events: write
     with:
       package: '{"tag":${{ toJSON(inputs.release-tag) }}}'

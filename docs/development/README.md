@@ -38,8 +38,8 @@ together with `GO_MODULES`. Local and hosted linting use the same defaults.
 Pull requests, merge queues and main-branch pushes run the shared language checks
 and repository linter. The weekly release workflow runs these checks even when
 there is nothing to publish, so newly disclosed vulnerabilities are still detected.
-The shared linter scans Go and GitHub Actions with CodeQL. Go CI runs lint,
-tests, coverage, audit and build once with the release toolchain. Add checks in
+Common's linter runs CodeQL for GitHub Actions. Go CI runs CodeQL for Go,
+lint, tests, coverage, audit and build with the release toolchain. Add checks in
 [`__checks.yml`](../../.github/workflows/__checks.yml). The shared workflow publishes
 one report even on failure. The separate `CI complete`
 job requires the checks and the report to succeed. The semantic PR workflow and repository linter
