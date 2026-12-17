@@ -46,9 +46,7 @@ job requires the checks and the report to succeed. The semantic PR workflow and 
 share [.commitlintrc.json](../../.commitlintrc.json).
 
 External actions and reusable workflows use reviewed release SHAs with matching
-version comments. Dependabot maintains these references. The pending shared workflow
-capabilities use immutable candidate commits with linked TODOs; replace those pins
-with the first containing release after the supporting PRs merge.
+version comments. Dependabot maintains these references.
 
 Dependabot is the primary updater for Go modules, GitHub Actions, Docker images
 and devcontainer features, with weekly groups and a seven-day cooldown.
