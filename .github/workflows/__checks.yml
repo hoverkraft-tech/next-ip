@@ -13,14 +13,14 @@ on:
         value: ${{ toJSON(jobs) }}
       artifact-id:
         description: Validated release archives and checksums
-        value: ${{ jobs.package.outputs.artifact-id }}
+        value: ${{ jobs.go.outputs.package-artifact-id }}
 
 permissions: {}
 
 jobs:
   lint:
     name: Repository quality
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
     permissions:
       actions: read
       contents: read
@@ -30,29 +30,12 @@ jobs:
     with:
       codeql-languages: '["actions", "go"]'
 
-  test:
-    name: Go Continuous Integration
+  go:
+    name: Check and package Go
     # TODO: Replace this candidate pin with a released SHA after https://github.com/hoverkraft-tech/ci-github-go/pull/14
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/continuous-integration.yml@f24d342beb4b7e7e8a1ce3604c69dbb5c856f294 # PR #14 (unreleased)
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/continuous-integration.yml@e1f981463178ed10f4b52165ca498482d6b4838d # PR #14 (unreleased)
     permissions:
       actions: read
       contents: read
-
-  package:
-    needs: [lint, test]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    outputs:
-      artifact-id: ${{ steps.package.outputs.artifact-id }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - id: package
-        # TODO: Replace this candidate pin with a released SHA after https://github.com/hoverkraft-tech/ci-github-go/pull/13
-        uses: hoverkraft-tech/ci-github-go/actions/package@d903e206b4022b31fa7f7ceceff72b66bd7c669c # PR #13 (unreleased)
-        with:
-          tag: ${{ inputs.release-tag }}
+    with:
+      package: '{"tag":${{ toJSON(inputs.release-tag) }}}'
