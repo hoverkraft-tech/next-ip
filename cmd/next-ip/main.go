@@ -3,56 +3,101 @@ package main
 import (
 	"flag"
 	"fmt"
-	"net"
+	"io"
 	"os"
+	"runtime/debug"
+	"strings"
 
 	nextip "github.com/hoverkraft-tech/next-ip"
 )
 
+const usage = "next-ip [options] <address/prefix>"
+
+const help = `Print the next IPv4 or IPv6 addresses within a subnet, one per line.
+
+Usage
+	` + usage + `
+
+Examples
+	next-ip 192.0.2.12/24
+	next-ip --count 3 --step 2 --mask 192.0.2.12/24
+	next-ip 2001:db8::ff/64
+
+Options
+	-c, --count N   Print N addresses (default 1)
+	-s, --step N    Advance by N before each result (default 1)
+	-m, --mask      Keep the prefix length
+	-h, --help      Show this help
+	--version       Print the installed version
+`
+
 func main() {
-	var count int
-	var step int
-	var mask bool
-	flag.IntVar(&count, "count", 1, "number of next IP addresses to output")
-	flag.IntVar(&count, "c", 1, "number of next IP addresses to output (shorthand)")
-	flag.IntVar(&step, "step", 1, "step used to increase IP addresses")
-	flag.IntVar(&step, "s", 1, "step used to increase IP addresses (shorthand)")
-	flag.BoolVar(&mask, "mask", false, "display the netmask (prefix length) of each IP returned")
-	flag.BoolVar(&mask, "m", false, "display the netmask (prefix length) of each IP returned (shorthand)")
-	flag.Parse()
-
-	if flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: next-ip [--count N|-c N] [--step N|-s N] [--mask|-m] <cidr>")
-		os.Exit(1)
-	}
-
-	cidr := flag.Arg(0)
-
-	var subnet *net.IPNet
-	if mask {
-		var err error
-		if _, subnet, err = net.ParseCIDR(cidr); err != nil {
-			fmt.Fprintf(os.Stderr, "invalid CIDR: %v\n", err)
-			os.Exit(1)
-		}
-	}
-
-	ips, err := nextip.NextIPsWithStep(cidr, count, step)
+	status, err := run(os.Args[1:], os.Stdout)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
 	}
-
-	for _, ip := range ips {
-		fmt.Println(formatIP(ip, subnet))
-	}
+	os.Exit(status)
 }
 
-// formatIP renders ip, appending the subnet prefix length when subnet is set.
-func formatIP(ip net.IP, subnet *net.IPNet) string {
-	if subnet == nil {
-		return ip.String()
+func run(args []string, stdout io.Writer) (int, error) {
+	var count, step int
+	var mask bool
+	flags := flag.NewFlagSet("next-ip", flag.ContinueOnError)
+	flags.SetOutput(io.Discard) // Render help and parse errors on separate streams below.
+	flags.IntVar(&count, "count", 1, "")
+	flags.IntVar(&count, "c", 1, "")
+	flags.IntVar(&step, "step", 1, "")
+	flags.IntVar(&step, "s", 1, "")
+	flags.BoolVar(&mask, "mask", false, "")
+	flags.BoolVar(&mask, "m", false, "")
+	showVersion := flags.Bool("version", false, "")
+
+	err := flags.Parse(args)
+	switch {
+	case err == flag.ErrHelp:
+		_, err = io.WriteString(stdout, help)
+	case err != nil:
+		return 2, fmt.Errorf("%w\nRun 'next-ip --help' for available options", err)
+	case *showVersion:
+		_, err = fmt.Fprintln(stdout, "next-ip", version())
+	case flags.NArg() != 1:
+		return 1, fmt.Errorf("place options before a single CIDR address\n%s", usage)
+	default:
+		err = printAddresses(stdout, flags.Arg(0), count, step, mask)
 	}
-	ones, _ := subnet.Mask.Size()
-	return fmt.Sprintf("%s/%d", ip.String(), ones)
+	if err != nil {
+		return 1, err
+	}
+	return 0, nil
+}
+
+func printAddresses(stdout io.Writer, cidr string, count, step int, mask bool) error {
+	ips, err := nextip.NextIPsWithStep(cidr, count, step)
+	if err != nil {
+		return err
+	}
+
+	var suffix string
+	if mask {
+		// NextIPsWithStep validated the prefix. Normalize leading zeros.
+		_, prefix, _ := strings.Cut(cidr, "/")
+		prefix = strings.TrimLeft(prefix, "0")
+		if prefix == "" {
+			prefix = "0"
+		}
+		suffix = "/" + prefix
+	}
+	for _, ip := range ips {
+		if _, err := fmt.Fprintln(stdout, ip.String()+suffix); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func version() string {
+	if build, ok := debug.ReadBuildInfo(); ok && build.Main.Version != "" {
+		return build.Main.Version
+	}
+	return "(devel)"
 }
