@@ -24,6 +24,11 @@ the compiler for CI and packaging. Keep the devcontainer and Docker builder alig
 | `make build`    | Build locally without publishing                  |
 | `make ci`       | Run the complete local validation sequence        |
 
+After `make build`, run `./bin/next-ip --help` for examples and
+`./bin/next-ip --version` to check the build. Go embeds the module version
+for tagged builds and versioned installs. Builds without version information
+print `next-ip (devel)`.
+
 `make lint-repository` uses the same pinned Hoverkraft Super-Linter image and
 tool configuration as CI, without a repository validator allowlist. It checks
 workflows, action pinning policy, configuration,

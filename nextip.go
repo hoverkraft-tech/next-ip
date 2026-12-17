@@ -1,6 +1,7 @@
 package nextip
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"net"
@@ -22,7 +23,7 @@ func NextIPsWithStep(cidr string, count int, step int) ([]net.IP, error) {
 
 	ip, subnet, err := net.ParseCIDR(cidr)
 	if err != nil {
-		return nil, fmt.Errorf("invalid CIDR: %w", err)
+		return nil, fmt.Errorf("%w (use an address with a prefix, such as 192.0.2.12/24)", err)
 	}
 
 	current := cloneIP(ip)
@@ -30,8 +31,9 @@ func NextIPsWithStep(cidr string, count int, step int) ([]net.IP, error) {
 
 	for range count {
 		current = incrementIP(current, step)
-		if !subnet.Contains(current) {
-			return nil, fmt.Errorf("%w for subnet %s", ErrOutOfSubnet, subnet.String())
+		// An IPv6 /0 contains every address, including a wrapped result.
+		if !subnet.Contains(current) || bytes.Compare(current, ip) <= 0 {
+			return nil, fmt.Errorf("%w %s", ErrOutOfSubnet, subnet)
 		}
 		result = append(result, cloneIP(current))
 	}

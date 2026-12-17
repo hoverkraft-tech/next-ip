@@ -27,13 +27,10 @@ func TestNextIPsWithStepReturnsRequestedCount(t *testing.T) {
 }
 
 func TestNextIPsReturnsErrorWhenOutOfSubnet(t *testing.T) {
-	_, err := NextIPs("192.168.100.255/24", 1)
-	if err == nil {
-		t.Fatal("expected an error")
-	}
-
-	if !errors.Is(err, ErrOutOfSubnet) {
-		t.Fatalf("expected ErrOutOfSubnet, got %v", err)
+	for _, cidr := range []string{"192.168.100.255/24", "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/0"} {
+		if _, err := NextIPs(cidr, 1); !errors.Is(err, ErrOutOfSubnet) {
+			t.Errorf("%s: expected ErrOutOfSubnet, got %v", cidr, err)
+		}
 	}
 }
 
