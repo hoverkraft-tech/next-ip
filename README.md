@@ -1,7 +1,7 @@
 # next-ip
 
 <div align="center">
-  <img src="https://github.com/hoverkraft-tech.png" alt="Hoverkraft logo" width="200" />
+  <img src=".github/logo.svg" alt="Next IP logo" width="200" />
 </div>
 
 ---
