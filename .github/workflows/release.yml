@@ -36,17 +36,18 @@ jobs:
           | --- | --- | --- |
           | macOS | [Intel Mac][mac-intel] | [Apple silicon][mac-arm] |
           | Linux | [x86-64][linux-x64] | [ARM64][linux-arm] |
-          | Windows | [x64 (ZIP)][windows-x64] | - |
+          | Windows | [x64 (.exe)][windows-x64] | - |
 
-          [Installation and usage][guide] · [SHA-256 checksums][checksums]
+          [Installation and usage][guide] · [SHA-256 checksums][checksums] · [License][license]
 
-          [mac-intel]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Fdarwin_amd64.tar.gz
-          [mac-arm]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Fdarwin_arm64.tar.gz
-          [linux-x64]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Flinux_amd64.tar.gz
-          [linux-arm]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Flinux_arm64.tar.gz
-          [windows-x64]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Fwindows_amd64.zip
+          [mac-intel]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Fdarwin_amd64
+          [mac-arm]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Fdarwin_arm64
+          [linux-x64]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Flinux_amd64
+          [linux-arm]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Flinux_arm64
+          [windows-x64]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Fwindows_amd64.exe
           [guide]: https://github.com/$OWNER/$REPOSITORY/blob/$RESOLVED_TAG/README.md#installation
           [checksums]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/checksums.txt
+          [license]: https://github.com/$OWNER/$REPOSITORY/blob/$RESOLVED_TAG/LICENSE
 
         tag-prefix: v
         tag-template: v$RESOLVED_VERSION

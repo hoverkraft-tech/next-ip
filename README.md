@@ -26,16 +26,19 @@ $ next-ip 192.0.2.12/24
 The executable runs without Go. On Linux and macOS, use `uname -m` to choose
 x64 for `x86_64` or ARM64 for either `arm64` or `aarch64`. Windows builds target x64.
 
-Download the archive and `checksums.txt` from the same release. Compare the
-SHA-256 hash with the entry for your filename before extracting the archive.
+Download the executable for your platform and `checksums.txt` from the same
+release into an empty directory. Before renaming the file, compare its SHA-256
+hash with the entry for its filename in `checksums.txt`.
 
-| Platform             | Verify the download                          | Run from the extracted directory |
-| -------------------- | -------------------------------------------- | -------------------------------- |
-| Linux                | `sha256sum next-ip_*_linux_*.tar.gz`         | `./next-ip 192.0.2.12/24`        |
-| macOS                | `shasum -a 256 next-ip_*_darwin_*.tar.gz`    | `./next-ip 192.0.2.12/24`        |
-| Windows (PowerShell) | `Get-FileHash .\next-ip_*_windows_amd64.zip` | `.\next-ip.exe 192.0.2.12/24`    |
+| Platform             | Show the SHA-256 hash                 | Rename the verified file                                       |
+| -------------------- | ------------------------------------- | -------------------------------------------------------------- |
+| Linux                | `sha256sum next-ip_*_linux_*`         | `mv next-ip_*_linux_* next-ip`                                 |
+| macOS                | `shasum -a 256 next-ip_*_darwin_*`    | `mv next-ip_*_darwin_* next-ip`                                |
+| Windows (PowerShell) | `(Get-FileHash .\next-ip_*.exe).Hash` | `Get-Item .\next-ip_*.exe \| Rename-Item -NewName next-ip.exe` |
 
-Each example prints `192.0.2.13`. To run `next-ip` from any directory, move
+On Linux and macOS, run `chmod +x next-ip`, then `./next-ip 192.0.2.12/24`.
+On Windows, run `.\next-ip.exe 192.0.2.12/24` in PowerShell.
+Both commands print `192.0.2.13`. To run `next-ip` from any directory, move
 the executable to a directory on your `PATH`.
 
 ### With Go

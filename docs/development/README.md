@@ -63,19 +63,18 @@ The scheduled [Renovate workflow](../../.github/workflows/__renovate.yml) uses
 [configuration](../../.github/renovate.json) explicitly limits enabled managers.
 Review the lockfile and run `make ci` when updating dependencies or features.
 
-## Release archives
+## Release executables
 
 The [Go CI job](../../.github/workflows/__checks.yml) detects `./cmd/next-ip`
-and uses the shared archive preset. Linux and macOS downloads use tar.gz.
-Windows x64 uses ZIP. Each archive contains the executable, the license and
-the [root `README.md`](../../README.md). The [release workflow](../../.github/workflows/release.yml)
-defines the tag format and download links once and shares them between preparation
-and publication. When upgrading Go CI, check the snapshot filenames against those links.
+and uses the shared `binary` preset for snapshots and releases. It produces
+standalone executables for Linux and macOS (amd64 and arm64) and Windows
+(amd64), plus `checksums.txt`. The [release workflow](../../.github/workflows/release.yml)
+shares the tag format and download links between preparation and publication.
 
 The shared `prepare-package-release.yml` plans a `v`-prefixed tag and handles
 no-change runs, already-published releases and manual tag recovery. Runs with
 status `ready` pass the planned tag to Go CI for packaging. The shared Go
-`release.yml` workflow publishes those archives only after all checks, including
+`release.yml` workflow publishes the executables and checksums only after all checks, including
 repository lint and reporting, pass.
 Publication verifies the artifact belongs to the same run, commit and planned tag,
 then attaches it without rebuilding. `CHANGELOG_SUMMARY` contains the optional
@@ -86,9 +85,14 @@ beside this repository. Use the GoReleaser version in its `actions/package/actio
 
 ```sh
 GO_MAIN=./cmd/next-ip goreleaser release --clean --skip=publish --snapshot \
-  --config ../ci-github-go/actions/package/presets/archive.yml
-(cd dist && sha256sum --check checksums.txt)
+  --config ../ci-github-go/actions/package/presets/binary.yml
+cat dist/checksums.txt
 ```
+
+GoReleaser builds each executable in a platform directory under `dist/`.
+Go CI stages the files under the names listed in `checksums.txt`. When upgrading
+Go CI, compare those names with the release links. To verify the complete
+set on Linux, run `sha256sum --check checksums.txt` inside the extracted CI artifact.
 
 ## Build from source
 
