@@ -1,4 +1,5 @@
 # Documentation
 
-- [Development](development/README.md): devcontainer, local checks and CI.
-- [Project usage](../README.md): application purpose, prerequisites and everyday commands.
+- [Installation](../README.md#installation) covers downloads, checksums and Go installation.
+- [Usage](../README.md#usage) covers command options, subnet boundaries and exit codes.
+- [Development](development/README.md) covers local builds, containers and releases.

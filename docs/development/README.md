@@ -65,9 +65,13 @@ Review the lockfile and run `make ci` when updating dependencies or features.
 
 ## Release archives
 
-Go CI builds snapshot archives after its checks pass. The project
-GoReleaser configuration targets Linux and macOS
-amd64/arm64 and Windows amd64 with CGO disabled. It also records checksums.
+The [Go CI job](../../.github/workflows/__checks.yml) detects `./cmd/next-ip`
+and uses the shared archive preset. Linux and macOS downloads use tar.gz.
+Windows x64 uses ZIP. Each archive contains the executable, the license and
+the [root `README.md`](../../README.md). The [release workflow](../../.github/workflows/release.yml)
+defines the tag format and download links once and shares them between preparation
+and publication. When upgrading Go CI, check the snapshot filenames against those links.
+
 The shared `prepare-package-release.yml` plans a `v`-prefixed tag and handles
 no-change runs, already-published releases and manual tag recovery. Runs with
 status `ready` pass the planned tag to Go CI for packaging. The shared Go
@@ -77,13 +81,26 @@ Publication verifies the artifact belongs to the same run, commit and planned ta
 then attaches it without rebuilding. `CHANGELOG_SUMMARY` contains the optional
 complete summary configuration; no provider-specific key is assembled in this repository.
 
-With GoReleaser v2 installed, validate packaging locally:
+To reproduce the snapshot locally, check out the pinned `ci-github-go` revision
+beside this repository. Use the GoReleaser version in its `actions/package/action.yml`.
 
 ```sh
-goreleaser release --clean --skip=publish --snapshot
+GO_MAIN=./cmd/next-ip goreleaser release --clean --skip=publish --snapshot \
+  --config ../ci-github-go/actions/package/presets/archive.yml
+(cd dist && sha256sum --check checksums.txt)
 ```
 
-## Container policy
+## Build from source
+
+Run `make build` and then `./bin/next-ip 192.0.2.12/24`. To run without
+keeping a binary, use `go run ./cmd/next-ip 192.0.2.12/24`.
+
+To try the local container image, run these commands from the repository root.
+
+```sh
+docker build -t next-ip .
+docker run --rm next-ip 192.0.2.12/24
+```
 
 The container runs as a non-root user and declares `HEALTHCHECK NONE`. This
 one-shot CLI exits after printing its result and has no health endpoint.
