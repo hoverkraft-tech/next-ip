@@ -5,11 +5,11 @@ on:
   workflow_call:
     inputs:
       release-tag:
-        description: Planned release tag; empty builds snapshot archives
+        description: Planned release tag. Leave empty for a snapshot.
         type: string
     outputs:
       artifact-id:
-        description: Validated release archives and checksums
+        description: Artifact ID for the executables and SHA-256 checksums
         value: ${{ jobs.checks.outputs.artifact-id }}
 
 permissions: {}
