@@ -20,15 +20,36 @@ concurrency:
 
 jobs:
   prepare:
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/prepare-package-release.yml@0e79154eb1bc6ec9462746d15c7a2de73b051e32 # 1.0.0
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/prepare-package-release.yml@2024e7c48188c313b8dda2c217467197f62df5f2 # 2.0.0
     permissions:
       contents: read
       pull-requests: read
     with:
-      release-config: |
+      force: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+      # Encode the separator after $RESOLVED_VERSION so Release Drafter does
+      # not treat the underscore as part of the variable name.
+      release-config: &release-config |
+        header: |+
+          ## Download Next IP
+
+          | Platform | x64 | ARM64 |
+          | --- | --- | --- |
+          | macOS | [Intel Mac][mac-intel] | [Apple silicon][mac-arm] |
+          | Linux | [x86-64][linux-x64] | [ARM64][linux-arm] |
+          | Windows | [x64 (ZIP)][windows-x64] | - |
+
+          [Installation and usage][guide] · [SHA-256 checksums][checksums]
+
+          [mac-intel]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Fdarwin_amd64.tar.gz
+          [mac-arm]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Fdarwin_arm64.tar.gz
+          [linux-x64]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Flinux_amd64.tar.gz
+          [linux-arm]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Flinux_arm64.tar.gz
+          [windows-x64]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/next-ip_$RESOLVED_VERSION%5Fwindows_amd64.zip
+          [guide]: https://github.com/$OWNER/$REPOSITORY/blob/$RESOLVED_TAG/README.md#installation
+          [checksums]: https://github.com/$OWNER/$REPOSITORY/releases/download/$RESOLVED_TAG/checksums.txt
+
         tag-prefix: v
         tag-template: v$RESOLVED_VERSION
-      force: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
 
   validate:
     needs: prepare
@@ -50,15 +71,13 @@ jobs:
   release:
     needs: [prepare, validate]
     if: needs.prepare.outputs.status == 'ready'
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/release.yml@0e79154eb1bc6ec9462746d15c7a2de73b051e32 # 1.0.0
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/release.yml@2024e7c48188c313b8dda2c217467197f62df5f2 # 2.0.0
     permissions:
       actions: read
       contents: write
       pull-requests: read
     with:
-      release-config: |
-        tag-prefix: v
-        tag-template: v$RESOLVED_VERSION
+      release-config: *release-config
       artifact-id: ${{ needs.validate.outputs.artifact-id }}
       tag: ${{ needs.prepare.outputs.tag }}
     secrets:
