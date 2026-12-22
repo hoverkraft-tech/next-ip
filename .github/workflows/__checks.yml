@@ -20,7 +20,7 @@ permissions: {}
 jobs:
   lint:
     name: Repository quality
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@8236de65f1b3ceab260e7f5fd6bcab99c25940f0 # 8.0.2
     permissions:
       actions: read
       contents: read
@@ -30,7 +30,7 @@ jobs:
 
   go:
     name: Check and package Go
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/continuous-integration.yml@2024e7c48188c313b8dda2c217467197f62df5f2 # 2.0.0
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/continuous-integration.yml@c6d466679c40ca5a64ca448ea58d662c1f151687 # 3.0.0
     permissions:
       actions: read
       contents: read
