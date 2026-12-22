@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   prepare:
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/prepare-package-release.yml@2024e7c48188c313b8dda2c217467197f62df5f2 # 2.0.0
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/prepare-package-release.yml@c6d466679c40ca5a64ca448ea58d662c1f151687 # 3.0.0
     permissions:
       contents: read
       pull-requests: read
@@ -72,7 +72,7 @@ jobs:
   release:
     needs: [prepare, validate]
     if: needs.prepare.outputs.status == 'ready'
-    uses: hoverkraft-tech/ci-github-go/.github/workflows/release.yml@2024e7c48188c313b8dda2c217467197f62df5f2 # 2.0.0
+    uses: hoverkraft-tech/ci-github-go/.github/workflows/release.yml@c6d466679c40ca5a64ca448ea58d662c1f151687 # 3.0.0
     permissions:
       actions: read
       contents: write
